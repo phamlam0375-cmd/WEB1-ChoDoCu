@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 // Biểu đồ theo thời gian vẽ bằng SVG (không thêm thư viện): cột chồng hoặc đường.
 // series = [{ key, label, color }], rows = [{ period, [key]: number }].
@@ -24,6 +24,7 @@ export default function TimeSeriesChart({ type = 'bar', series, rows, formatValu
   const wrapRef = useRef(null)
   const [width, setWidth] = useState(640)
   const [hover, setHover] = useState(null)
+  const gradientId = useId()
 
   useEffect(() => {
     const node = wrapRef.current
@@ -53,6 +54,7 @@ export default function TimeSeriesChart({ type = 'bar', series, rows, formatValu
   }
 
   const hovered = hover !== null ? rows[hover] : null
+  const isEmpty = totals.every((total) => total === 0)
   const tooltipLeft = hover !== null ? Math.min(Math.max(x(hover) - 90, 0), width - 180) : 0
 
   return (
@@ -75,16 +77,16 @@ export default function TimeSeriesChart({ type = 'bar', series, rows, formatValu
           onMouseLeave={() => setHover(null)}
           className="block max-w-full"
         >
-          {ticks.map((tick) => (
+          {(isEmpty ? [0] : ticks).map((tick) => (
             <g key={tick}>
-              <line x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} stroke={tick === 0 ? '#cbd5e1' : '#eef2f6'} />
+              <line x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} stroke={tick === 0 ? '#d6dad0' : '#eef0ea'} />
               <text x={PAD.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-slate-500 text-[11px] tabular-nums">
                 {formatAxis(tick)}
               </text>
             </g>
           ))}
 
-          {hover !== null && <rect x={PAD.left + band * hover} y={PAD.top} width={band} height={plotH} fill="#f1f5f9" />}
+          {hover !== null && <rect x={PAD.left + band * hover} y={PAD.top} width={band} height={plotH} fill="#f3f4ef" />}
 
           {type === 'bar' &&
             rows.map((row, index) => {
@@ -104,7 +106,21 @@ export default function TimeSeriesChart({ type = 'bar', series, rows, formatValu
               })
             })}
 
-          {type === 'line' &&
+          {type === 'line' && !isEmpty && (
+            <>
+              <defs>
+                <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stopColor={series[0].color} stopOpacity="0.16" />
+                  <stop offset="1" stopColor={series[0].color} stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path
+                fill={`url(#${gradientId})`}
+                d={`M${x(0)},${y(0)} ${rows.map((row, index) => `L${x(index)},${y(row[series[0].key])}`).join(' ')} L${x(rows.length - 1)},${y(0)} Z`}
+              />
+            </>
+          )}
+          {type === 'line' && !isEmpty &&
             series.map((item) => (
               <polyline
                 key={item.key}
@@ -131,9 +147,15 @@ export default function TimeSeriesChart({ type = 'bar', series, rows, formatValu
           )}
         </svg>
 
-        {hovered && (
+        {isEmpty && (
+          <p className="pointer-events-none absolute inset-x-0 top-[38%] px-4 text-center text-sm text-slate-500">
+            Chưa có số liệu trong khoảng thời gian này.
+          </p>
+        )}
+
+        {hovered && !isEmpty && (
           <div
-            className="pointer-events-none absolute top-2 z-10 w-44 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg"
+            className="pointer-events-none absolute top-2 z-10 w-44 rounded-xl border border-slate-900/[0.07] bg-white px-3 py-2.5 text-xs shadow-[0_16px_32px_-12px_rgb(15_23_42/0.25)]"
             style={{ left: tooltipLeft }}
           >
             <p className="mb-1 font-semibold text-slate-900">{formatPeriod(hovered.period)}</p>

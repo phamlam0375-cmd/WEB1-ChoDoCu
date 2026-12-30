@@ -44,7 +44,7 @@ export default function CommissionDetail({ commission, statusMap = COMMISSION_ST
           <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">Số tiền phải nộp là 0đ nên khoản này không cần chuyển khoản.</p>
         )}
 
-        <dl className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200">
+        <dl className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200">
           <InfoRow label="Trạng thái"><StatusBadge map={statusMap} value={commission.Status} /></InfoRow>
           <InfoRow label="Sản phẩm">{commission.Order?.Listing?.Title}</InfoRow>
           {commission.Seller && <InfoRow label="Người bán">{commission.Seller.FullName}</InfoRow>}

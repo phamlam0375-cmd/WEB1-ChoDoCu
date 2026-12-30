@@ -113,7 +113,7 @@ export default function AdminAuditLogsPage() {
           </button>
         }
       />
-      <Section title="Tìm kiếm và lọc" bodyClassName="px-4 pt-4">
+      <Section toolbar={<>
           <FilterBar onReset={() => update(EMPTY_FILTERS)}>
             <Field label="Quản trị viên" className="w-48">
               <select value={filters.adminId} onChange={(event) => update({ adminId: event.target.value })} className={input}>
@@ -145,9 +145,7 @@ export default function AdminAuditLogsPage() {
           </FilterBar>
           <p className="mb-3 flex items-center gap-1.5 text-xs text-slate-500">
             <Lock size={12} /> {formatNumber(total)} dòng khớp bộ lọc · file CSV tối đa {formatNumber(exportLimit)} dòng mới nhất, mã hóa UTF-8 để Excel đọc đúng tiếng Việt.
-          </p>
-      </Section>
-      <Section title="Nhật ký thao tác" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
+          </p></>} title="Nhật ký thao tác" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
         <DataTable columns={columns} rows={response?.data} rowKey={(row) => row.LogId} loading={loading} error={error} onRetry={reload} empty="Chưa có thao tác nào khớp bộ lọc" />
         <Pagination pagination={response?.pagination} onPage={setPage} />
       </Section>

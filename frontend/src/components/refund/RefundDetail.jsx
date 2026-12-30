@@ -94,7 +94,7 @@ export default function RefundDetail({ id, viewer, onClose, onSaved }) {
             <span className="text-sm text-slate-500">/ giá trị đơn {formatMoney(order.ProductAmount)}</span>
           </div>
 
-          <dl className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200">
+          <dl className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200">
             <InfoRow label="Đơn hàng">#{order.OrderId} · {order.Listing?.Title} · {ORDER_STATUS[order.Status] || order.Status}</InfoRow>
             <InfoRow label="Người mua">{refund.Requester?.FullName} · {refund.Requester?.Phone || refund.Requester?.Email}</InfoRow>
             <InfoRow label="Người bán">{order.Seller?.FullName} · {order.Seller?.Phone || order.Seller?.Email}</InfoRow>

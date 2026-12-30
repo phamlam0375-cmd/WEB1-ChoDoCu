@@ -34,7 +34,7 @@ export default function MyRefundsPage() {
   return (
     <>
       <PageHeader title="Hoàn tiền" description="Theo dõi tiến độ yêu cầu hoàn tiền. Bấm vào một dòng để xem chi tiết và thực hiện bước tiếp theo." />
-      <div className="mb-4 flex gap-1 rounded-lg border border-slate-200 bg-white p-1 sm:w-fit">
+      <div className="mb-4 flex gap-1 rounded-xl bg-slate-900/[0.05] p-1 sm:w-fit">
         {[
           ['buyer', 'Tôi là người mua'],
           ['seller', 'Tôi là người bán'],
@@ -46,13 +46,13 @@ export default function MyRefundsPage() {
               setAs(value)
               setPage(1)
             }}
-            className={`flex-1 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ${as === value ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+            className={`flex-1 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${as === value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
           >
             {text}
           </button>
         ))}
       </div>
-      <Card>
+      <Card className="overflow-hidden">
         <DataTable
           columns={columns}
           rows={response?.data}

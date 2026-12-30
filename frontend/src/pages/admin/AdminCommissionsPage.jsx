@@ -95,7 +95,7 @@ export default function AdminCommissionsPage() {
         ))}
       </div>
 
-      <Section title="Tìm kiếm và lọc" bodyClassName="px-4 pt-4">
+      <Section toolbar={<>
           <StatusTabs map={COMMISSION_STATUS} value={filters.overdue ? '__overdue' : filters.status} onChange={(status) => update({ status, overdue: '' })} counts={countTotals} />
           <FilterBar onReset={() => setFilters({ status: '', overdue: '', q: '', from: '', to: '', page: 1 })}>
             <SearchInput value={filters.q} onChange={(q) => update({ q })} placeholder="Tên người bán, mã đơn, mã đối soát" />
@@ -109,9 +109,7 @@ export default function AdminCommissionsPage() {
             <Field label="Đến ngày" className="w-40">
               <input type="date" value={filters.to} onChange={(event) => update({ to: event.target.value })} className={input} />
             </Field>
-          </FilterBar>
-      </Section>
-      <Section title="Danh sách hoa hồng" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
+          </FilterBar></>} title="Danh sách hoa hồng" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
         <DataTable
           columns={columns}
           rows={response?.data}

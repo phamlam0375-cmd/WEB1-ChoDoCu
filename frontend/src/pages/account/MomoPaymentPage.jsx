@@ -170,11 +170,11 @@ export default function MomoPaymentPage() {
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="px-5 py-5 text-white" style={{ backgroundColor: MOMO }}>
+      <div className="overflow-hidden rounded-3xl border border-slate-900/[0.07] bg-white shadow-[0_24px_64px_-32px_rgb(15_23_42/0.3)]">
+        <div className="px-6 pb-6 pt-6 text-white" style={{ backgroundColor: MOMO }}>
           <p className="text-sm font-medium text-white/80">Thanh toán qua MoMo hoặc app ngân hàng</p>
           <p className="mt-1 text-lg font-semibold">{title}</p>
-          <p className="mt-3 text-3xl font-bold tabular-nums">{formatMoney(payment.amount)}</p>
+          <p className="b-num mt-3 text-4xl font-bold tabular-nums">{formatMoney(payment.amount)}</p>
         </div>
 
         {result ? (

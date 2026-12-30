@@ -208,7 +208,7 @@ export default function AdminCategoriesPage() {
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_300px]">
         <div className="min-w-0">
-          <Section title="Tìm kiếm và lọc" bodyClassName="px-4 pt-4">
+          <Section toolbar={<>
             <FilterBar onReset={() => setFilters({ q: '', status: '', page: 1 })}>
               <SearchInput value={filters.q} onChange={(q) => update({ q })} placeholder="Tìm tên danh mục" />
               <Field className="w-40">
@@ -218,9 +218,7 @@ export default function AdminCategoriesPage() {
                   <option value="INACTIVE">Ẩn</option>
                 </select>
               </Field>
-            </FilterBar>
-          </Section>
-          <Section title="Danh sách danh mục" meta={response?.pagination ? `${response.pagination.total} danh mục` : null} flush>
+            </FilterBar></>} title="Danh sách danh mục" meta={response?.pagination ? `${response.pagination.total} danh mục` : null} flush>
             <DataTable columns={columns} rows={response?.data} rowKey={(row) => row.CategoryId} loading={loading} error={error} onRetry={reload} />
             <Pagination pagination={response?.pagination} onPage={(page) => setFilters((current) => ({ ...current, page }))} />
           </Section>

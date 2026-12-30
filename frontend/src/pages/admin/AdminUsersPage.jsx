@@ -60,7 +60,7 @@ function UserDetail({ userId, onClose, onSaved }) {
         <p className="text-sm text-red-600">{error}</p>
       ) : (
         <div className="space-y-5">
-          <dl className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200">
+          <dl className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200">
             <InfoRow label="Email">{user.Email} {user.EmailVerified ? <Badge tone="green">Đã xác thực</Badge> : <Badge tone="amber">Chưa xác thực</Badge>}</InfoRow>
             <InfoRow label="Số điện thoại">{user.Phone || '—'} {user.Phone && (user.PhoneVerified ? <Badge tone="green">OTP</Badge> : <Badge tone="amber">Chưa OTP</Badge>)}</InfoRow>
             <InfoRow label="Trạng thái"><StatusBadge map={USER_STATUS} value={user.Status} /></InfoRow>
@@ -191,7 +191,7 @@ export default function AdminUsersPage() {
   return (
     <>
       <PageHeader title="Quản lý tài khoản và phân quyền" description="Tra cứu tài khoản, khóa hoặc mở khóa, cấp hoặc thu hồi vai trò. Mọi thay đổi đều được ghi nhật ký thao tác." />
-      <Section title="Tìm kiếm và lọc" bodyClassName="px-4 pt-4">
+      <Section toolbar={<>
           <FilterBar onReset={() => setFilters({ q: '', role: '', status: '', page: 1 })}>
             <SearchInput value={filters.q} onChange={(q) => update({ q })} placeholder="Email, số điện thoại hoặc mã người dùng" />
             <Field className="w-40">
@@ -209,9 +209,7 @@ export default function AdminUsersPage() {
                 <option value="LOCKED">Đã khóa</option>
               </select>
             </Field>
-          </FilterBar>
-      </Section>
-      <Section title="Danh sách tài khoản" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
+          </FilterBar></>} title="Danh sách tài khoản" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
         <DataTable
           columns={columns}
           rows={response?.data}

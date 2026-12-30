@@ -57,8 +57,8 @@ export default function QuickSearch() {
   const total = data ? GROUPS.reduce((sum, group) => sum + (data[group.key]?.length || 0), 0) : 0
 
   return (
-    <div ref={box} className="relative w-full max-w-xs">
-      <Search size={15} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+    <div ref={box} className="relative w-full max-w-md">
+      <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
       <input
         type="search"
         value={q}
@@ -70,10 +70,10 @@ export default function QuickSearch() {
         onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
         placeholder="Tìm tài khoản, tin, báo cáo, mã phí…"
         aria-label="Tìm kiếm nhanh"
-        className="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-sm outline-none focus:border-emerald-500 focus:bg-white focus:ring-1 focus:ring-emerald-500"
+        className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-600/15"
       />
       {open && keyword && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-96 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-50 b-rise mt-2 max-h-96 overflow-y-auto rounded-2xl border border-slate-900/[0.07] bg-white p-1.5 shadow-[0_24px_48px_-16px_rgb(15_23_42/0.25)]">
           {!data ? (
             <p className="px-3 py-2 text-sm text-slate-500">Đang tìm…</p>
           ) : total === 0 ? (
@@ -81,13 +81,13 @@ export default function QuickSearch() {
           ) : (
             GROUPS.filter((group) => data[group.key]?.length).map((group) => (
               <div key={group.key} className="py-1">
-                <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{group.title}</p>
+                <p className="px-3 pb-1 text-xs font-semibold text-slate-500">{group.title}</p>
                 {data[group.key].map((item) => (
                   <button
                     key={group.sub(item)}
                     type="button"
                     onClick={() => go(group.path, group.query(item))}
-                    className="block w-full px-3 py-1.5 text-left hover:bg-emerald-50"
+                    className="block w-full rounded-xl px-3 py-2 text-left hover:bg-emerald-50"
                   >
                     <span className="block truncate text-sm font-medium text-slate-900">{group.label(item)}</span>
                     <span className="block truncate text-xs text-slate-500">{group.sub(item)}</span>

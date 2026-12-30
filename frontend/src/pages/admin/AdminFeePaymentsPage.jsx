@@ -215,8 +215,8 @@ export default function AdminFeePaymentsPage() {
         }
       />
       {bankOpen && <BankNotifyDialog onClose={() => setBankOpen(false)} onDone={() => { setBankOpen(false); reload() }} />}
-      <Section title="Mục đối soát" flush>
-        <div className="flex gap-1 overflow-x-auto px-4 pt-2" role="tablist">
+      <div className="mb-6">
+        <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-900/[0.05] p-1" role="tablist">
           {Object.entries(VIEWS).map(([key, item]) => (
             <button
               key={key}
@@ -228,7 +228,7 @@ export default function AdminFeePaymentsPage() {
                 setChecked([])
                 setFilters({ q: '', page: 1 })
               }}
-              className={`-mb-px shrink-0 border-b-2 px-3 py-2 text-sm font-medium ${view === key ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+              className={`shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${view === key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
             >
               {item.label}
               {item.status && response?.totals && (
@@ -237,19 +237,17 @@ export default function AdminFeePaymentsPage() {
             </button>
           ))}
         </div>
-      </Section>
+      </div>
       {isDebtors ? (
         <Section title="Người bán còn nợ phí" bodyClassName="pt-4">
           <Debtors />
         </Section>
       ) : (
         <>
-          <Section title="Tìm kiếm" bodyClassName="px-4 pt-4">
+          <Section toolbar={<>
               <FilterBar>
                 <SearchInput value={filters.q} onChange={(q) => setFilters({ q, page: 1 })} placeholder="Mã đối soát (HH...), mã đơn, người bán" />
-              </FilterBar>
-          </Section>
-          <Section title={VIEWS[view].label} meta={response?.pagination ? `${response.pagination.total} khoản` : null} flush>
+              </FilterBar></>} title={VIEWS[view].label} meta={response?.pagination ? `${response.pagination.total} khoản` : null} flush>
             {selectable && checked.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 border-b border-emerald-100 bg-emerald-50 px-4 py-2 text-sm">
                 <span className="font-medium text-emerald-900">

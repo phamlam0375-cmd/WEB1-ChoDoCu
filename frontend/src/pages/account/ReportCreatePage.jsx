@@ -4,6 +4,7 @@ import { toast } from 'react-toastify'
 import { Flag } from 'lucide-react'
 import { Card, Field, PageHeader } from '../../components/admin/AdminUi'
 import { btn, input } from '../../components/admin/styles'
+import NextSteps from '../../components/NextSteps'
 import ImageUpload from '../../components/ImageUpload'
 import { useApi, useMutation } from '../../hooks/useApi'
 import { errorMessage } from '../../lib/api'
@@ -55,7 +56,8 @@ export default function ReportCreatePage() {
   return (
     <>
       <PageHeader title="Báo cáo vi phạm" description="Báo cáo tin đăng sai sự thật, tài khoản có dấu hiệu lừa đảo hoặc vấn đề trong giao dịch. Quản trị viên sẽ xem xét và thông báo kết quả." />
-      <Card className="max-w-2xl p-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <Card className="p-6">
         <form onSubmit={submit} className="space-y-4" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Đối tượng bị báo cáo">
@@ -84,6 +86,15 @@ export default function ReportCreatePage() {
           </div>
         </form>
       </Card>
+        <NextSteps
+          title="Sau khi bạn gửi"
+          steps={[
+            ['Tiếp nhận', 'Quản trị viên đọc báo cáo và xem lại tin hoặc tài khoản liên quan.'],
+            ['Xử lý', 'Tin sai sự thật bị ẩn hoặc gỡ, tài khoản vi phạm có thể bị khóa.'],
+            ['Báo kết quả', 'Bạn nhận thông báo và xem kết luận ở mục Báo cáo của tôi.'],
+          ]}
+        />
+      </div>
     </>
   )
 }

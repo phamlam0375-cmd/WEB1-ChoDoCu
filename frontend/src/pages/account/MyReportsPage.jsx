@@ -34,14 +34,15 @@ export default function MyReportsPage() {
     <>
       <PageHeader
         title="Báo cáo vi phạm của tôi"
+        description="Theo dõi các báo cáo bạn đã gửi và kết luận của quản trị viên."
         actions={
           <Link to="/reports/new" className={btn.primary}>
             <Plus size={16} /> Gửi báo cáo mới
           </Link>
         }
       />
-      <Card>
-        <div className="px-4 pt-2">
+      <Card className="overflow-hidden">
+        <div className="px-5 pt-4">
           <StatusTabs map={REPORT_STATUS} value={filters.status} onChange={(status) => setFilters({ status, page: 1 })} />
         </div>
         <DataTable columns={columns} rows={response?.data} rowKey={(row) => row.ReportId} loading={loading} error={error} onRetry={reload} empty="Bạn chưa gửi báo cáo nào" />

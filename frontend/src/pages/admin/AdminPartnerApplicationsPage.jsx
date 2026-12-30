@@ -113,7 +113,7 @@ function ApplicationDetail({ id, onClose, onSaved }) {
             </p>
           )}
 
-          <dl className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200">
+          <dl className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200">
             <InfoRow label="Người đăng ký">{applicant.FullName} (#{applicant.UserId})</InfoRow>
             <InfoRow label="Email">
               {applicant.Email} {applicant.EmailVerified ? <Badge tone="green">{applicant.EmailVerifiedBy === 'OTP' ? 'Đã xác thực OTP' : 'Đã xác thực'}</Badge> : <Badge tone="amber">Chưa xác thực</Badge>}
@@ -135,7 +135,7 @@ function ApplicationDetail({ id, onClose, onSaved }) {
               <Bell size={15} className="text-emerald-600" /> Thông báo đã gửi cho người đăng ký
             </p>
             {app.notifications?.length ? (
-              <ul className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 text-sm">
+              <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 text-sm">
                 {app.notifications.map((item) => (
                   <li key={item.NotificationId} className="px-3 py-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -251,7 +251,7 @@ export default function AdminPartnerApplicationsPage() {
   return (
     <>
       <PageHeader title="Duyệt đăng ký đối tác" description="Kiểm tra email, số điện thoại (OTP) và ảnh giấy tờ nếu có; duyệt, từ chối hoặc yêu cầu bổ sung. Xét duyệt thủ công, không dùng OCR/eKYC." />
-      <Section title="Tìm kiếm và lọc" bodyClassName="px-4 pt-4">
+      <Section toolbar={<>
           <StatusTabs map={PARTNER_STATUS} value={filters.status} onChange={(status) => update({ status })} counts={response?.counts} />
           <FilterBar onReset={() => setFilters({ status: '', type: '', q: '', page: 1 })}>
             <SearchInput value={filters.q} onChange={(q) => update({ q })} placeholder="Email hoặc số điện thoại" />
@@ -262,9 +262,7 @@ export default function AdminPartnerApplicationsPage() {
                 <option value="DRIVER">Tài xế</option>
               </select>
             </Field>
-          </FilterBar>
-      </Section>
-      <Section title="Danh sách hồ sơ đối tác" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
+          </FilterBar></>} title="Danh sách hồ sơ đối tác" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
         <DataTable
           columns={columns}
           rows={response?.data}

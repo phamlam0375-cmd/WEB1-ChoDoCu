@@ -137,34 +137,42 @@ export default function SellerFeesPage() {
       <PageHeader title="Phí website và hoa hồng của tôi" description="Mỗi đơn hoàn tất phát sinh một khoản hoa hồng. Chọn khoản cần nộp, bấm Nộp phí để quét mã QR rồi báo đã nộp kèm mã giao dịch." />
 
       {data.summary.overLimit && (
-        <p className="mb-4 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p className="mb-4 flex items-start gap-2 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           Phí còn nợ ({formatMoney(data.summary.unpaid)}) đã vượt ngưỡng {formatMoney(data.summary.debtLimit)}. Vui lòng nộp phí để tiếp tục sử dụng đầy đủ dịch vụ.
         </p>
       )}
 
-      <div className="mb-6 grid gap-4 md:grid-cols-3">
-        <Card className="p-4">
-          <p className="text-sm text-slate-500">Tổng phí còn nợ</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">{formatMoney(data.summary.unpaid)}</p>
-          {data.summary.overdueCount > 0 && <Badge tone="red">{data.summary.overdueCount} khoản quá hạn</Badge>}
-        </Card>
-        <Card className="p-4">
-          <p className="text-sm text-slate-500">Chờ xác nhận</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums">{formatMoney(data.summary.reported)}</p>
-        </Card>
-        <Card className="space-y-1 p-4 text-sm">
-          <p className="text-slate-500">Nộp phí cho website</p>
-          <p className="font-semibold text-slate-900">Qua ví MoMo</p>
-          <p className="text-slate-600">Chọn khoản cần nộp rồi bấm Nộp phí để mở trang quét mã MoMo.</p>
-          <p className="flex items-center gap-2 text-slate-600">Mã đối soát: <b className="font-mono">{data.sellerReference}</b> <CopyButton text={data.sellerReference} label="mã đối soát" /></p>
+      <div className="mb-6 grid gap-4 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <section className="b-tag p-6">
+          <p className="text-sm font-medium text-white/75">Tổng phí còn nợ</p>
+          <p className="b-num mt-2 text-4xl font-bold">{formatMoney(data.summary.unpaid)}</p>
+          <p className="mt-2 text-sm text-white/75">
+            {data.summary.overdueCount > 0 ? (
+              <span className="inline-flex rounded-full bg-red-500 px-2.5 py-0.5 text-xs font-semibold text-white">{data.summary.overdueCount} khoản quá hạn</span>
+            ) : (
+              'Không có khoản nào quá hạn'
+            )}
+          </p>
+          <div className="b-tag-cut mt-5 pt-4">
+            <p className="text-xs text-white/70">Đã báo nộp, đang chờ xác nhận</p>
+            <p className="b-num mt-1 text-lg font-semibold">{formatMoney(data.summary.reported)}</p>
+          </div>
+        </section>
+        <Card className="flex flex-col p-6 text-sm">
+          <h2 className="text-base font-semibold tracking-tight text-slate-900">Nộp phí qua ví MoMo</h2>
+          <p className="mt-1.5 leading-6 text-slate-600">Chọn khoản cần nộp ở danh sách bên dưới, bấm Nộp phí rồi quét mã để chuyển tiền.</p>
+          <div className="mt-auto pt-4">
+            <p className="text-xs text-slate-500">Mã đối soát của bạn</p>
+            <p className="mt-1 flex items-center gap-3 text-base text-slate-900"><b className="font-mono">{data.sellerReference}</b> <CopyButton text={data.sellerReference} label="mã đối soát" /></p>
+          </div>
         </Card>
       </div>
 
-      <Card className="mb-6">
-        <div className="border-b border-slate-100 px-5 py-3">
-          <h2 className="font-semibold text-slate-900">Khoản phí cần nộp</h2>
-          <p className="text-xs text-slate-500">Chọn các khoản sẽ chuyển trong cùng một lần nộp.</p>
+      <Card className="mb-6 overflow-hidden">
+        <div className="border-b border-slate-100 px-5 py-4">
+          <h2 className="text-base font-semibold tracking-tight text-slate-900">Khoản phí cần nộp</h2>
+          <p className="mt-0.5 text-sm text-slate-500">Chọn các khoản sẽ chuyển trong cùng một lần nộp.</p>
         </div>
         {data.items.length === 0 ? (
           <p className="px-5 py-8 text-center text-sm text-slate-500">Bạn không còn khoản phí nào cần nộp.</p>
@@ -174,10 +182,10 @@ export default function SellerFeesPage() {
               const canPay = ['UNPAID', 'ADJUSTED'].includes(item.Status)
               return (
                 <li key={item.CommissionId}>
-                  <label className={`flex items-center gap-3 px-5 py-3 text-sm ${canPay ? 'cursor-pointer hover:bg-emerald-50/40' : ''}`}>
-                    <input type="checkbox" className="accent-emerald-600" disabled={!canPay} checked={selected.includes(item.CommissionId)} onChange={() => toggle(item.CommissionId)} />
+                  <label className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3.5 text-sm ${canPay ? 'cursor-pointer hover:bg-emerald-50/40' : ''}`}>
+                    <input type="checkbox" className="size-4 accent-emerald-600" disabled={!canPay} checked={selected.includes(item.CommissionId)} onChange={() => toggle(item.CommissionId)} />
                     <span className="w-24 font-mono text-xs">{item.PaymentReference}</span>
-                    <span className="min-w-0 flex-1 truncate">Đơn #{item.OrderId} · {item.Order?.Listing?.Title}</span>
+                    <span className="min-w-40 flex-1 truncate">Đơn #{item.OrderId} · {item.Order?.Listing?.Title}</span>
                     <span className="hidden text-xs text-slate-500 sm:inline">Hạn {formatDate(item.DueAt)} {item.IsOverdue && <Badge tone="red">Quá hạn</Badge>}</span>
                     <StatusBadge map={FEE_STATUS} value={item.Status} />
                     <span className="w-28 text-right font-semibold tabular-nums">{formatMoney(item.AmountDue)}</span>
@@ -199,8 +207,8 @@ export default function SellerFeesPage() {
         )}
       </Card>
 
-      <Card>
-        <h2 className="border-b border-slate-100 px-5 py-3 font-semibold text-slate-900">Hoa hồng của tôi</h2>
+      <Card className="overflow-hidden">
+        <h2 className="px-5 pb-3 pt-4 text-base font-semibold tracking-tight text-slate-900">Hoa hồng của tôi</h2>
         <DataTable columns={historyColumns} rows={history.response?.data} rowKey={(row) => row.CommissionId} loading={history.loading} error={history.error} onRetry={history.reload} empty="Chưa có khoản hoa hồng nào" />
         <Pagination pagination={history.response?.pagination} onPage={setPage} />
       </Card>

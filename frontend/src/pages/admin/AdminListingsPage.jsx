@@ -148,7 +148,7 @@ function ListingDetail({ id, onClose, onSaved }) {
             }}
           />
 
-          <dl className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200">
+          <dl className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200">
             <InfoRow label="Người bán">{listing.Seller?.FullName} (#{listing.SellerId}) · {listing.Seller?.Email}</InfoRow>
             <InfoRow label="Mô tả"><span className="whitespace-pre-line">{listing.Description}</span></InfoRow>
             <InfoRow label="Lỗi đã biết">{listing.KnownDefects}</InfoRow>
@@ -507,7 +507,8 @@ function ListingQueue() {
 
   return (
     <>
-      <Section title="Tìm kiếm và lọc" bodyClassName="px-4 pt-4">
+      <Section
+        toolbar={<>
         <StatusTabs map={LISTING_STATUS} value={filters.status} onChange={(status) => { setChecked([]); update({ status }) }} counts={response?.counts} />
         <FilterBar onReset={() => setFilters({ status: 'PENDING', q: '', categoryId: '', page: 1 })}>
           <SearchInput value={filters.q} onChange={(q) => update({ q })} placeholder="Tiêu đề, người bán hoặc mã tin" />
@@ -519,9 +520,7 @@ function ListingQueue() {
               ))}
             </select>
           </Field>
-        </FilterBar>
-      </Section>
-      <Section
+        </FilterBar></>}
         title="Danh sách tin"
         meta={response?.pagination ? `${response.pagination.total} kết quả` : null}
         actions={
@@ -586,8 +585,8 @@ export default function AdminListingsPage() {
   return (
     <>
       <PageHeader title="Kiểm duyệt tin và xử lý báo cáo" description="Duyệt tin mới hoặc từ chối kèm lý do; xem báo cáo đang xử lý cạnh tin bị báo cáo, ẩn hoặc gỡ nội dung vi phạm. Người liên quan được thông báo kết quả." />
-      <Section title="Mục kiểm duyệt" flush>
-        <div className="flex gap-1 px-4 pt-2" role="tablist">
+      <div className="mb-6">
+        <div className="flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-900/[0.05] p-1" role="tablist">
           {[
             ['listings', 'Tin chờ duyệt'],
             ['reports', 'Báo cáo đang xử lý'],
@@ -598,13 +597,13 @@ export default function AdminListingsPage() {
               role="tab"
               aria-selected={tab === key}
               onClick={() => setParams(key === 'reports' ? { tab: 'reports' } : {})}
-              className={`-mb-px border-b-2 px-3 py-2 text-sm font-semibold ${tab === key ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+              className={`shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${tab === key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
             >
               {text}
             </button>
           ))}
         </div>
-      </Section>
+      </div>
       {tab === 'reports' ? <ProcessingReports key={reportId || 'all'} initialReportId={reportId} /> : <ListingQueue />}
     </>
   )

@@ -58,7 +58,7 @@ export default function AdminRefundsPage() {
         title="Tiếp nhận và giải quyết hoàn tiền"
         description="Người mua gửi yêu cầu theo đơn; quản trị tiếp nhận, xem xét rồi chấp nhận hoặc từ chối. Người bán chuyển trả trực tiếp cho người mua; khi hoàn tất, hoa hồng của đơn được điều chỉnh."
       />
-      <Section title="Tìm kiếm và lọc" bodyClassName="px-4 pt-4">
+      <Section toolbar={<>
           <StatusTabs map={REFUND_STATUS} value={filters.status} onChange={(status) => update({ status })} counts={response?.counts} />
           <FilterBar onReset={() => setFilters({ status: '', q: '', from: '', to: '', page: 1 })}>
             <SearchInput value={filters.q} onChange={(q) => update({ q })} placeholder="Mã đơn, tên người mua/bán" />
@@ -68,9 +68,7 @@ export default function AdminRefundsPage() {
             <Field label="Đến ngày" className="w-40">
               <input type="date" value={filters.to} onChange={(event) => update({ to: event.target.value })} className={input} />
             </Field>
-          </FilterBar>
-      </Section>
-      <Section title="Danh sách yêu cầu hoàn tiền" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
+          </FilterBar></>} title="Danh sách yêu cầu hoàn tiền" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
         <DataTable
           columns={columns}
           rows={response?.data}

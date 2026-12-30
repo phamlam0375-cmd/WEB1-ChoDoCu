@@ -112,7 +112,7 @@ export default function AdminReportsPage() {
   return (
     <>
       <PageHeader title="Tiếp nhận báo cáo vi phạm" description="Báo cáo mới nhất hiện trước. Xem chi tiết và bấm Chuyển xử lý để chuyển báo cáo sang trang kiểm duyệt tin." />
-      <Section title="Tìm kiếm và lọc" bodyClassName="px-4 pt-4">
+      <Section toolbar={<>
           <StatusTabs map={REPORT_STATUS} value={filters.status} onChange={(status) => update({ status })} counts={response?.counts} />
           <FilterBar onReset={() => setFilters({ status: '', targetType: '', reason: '', q: '', from: '', to: '', page: 1 })}>
             <SearchInput value={filters.q} onChange={(q) => update({ q })} placeholder="Tiêu đề tin, tên hoặc mã" />
@@ -134,9 +134,7 @@ export default function AdminReportsPage() {
             <Field label="Đến ngày" className="w-40">
               <input type="date" value={filters.to} onChange={(event) => update({ to: event.target.value })} className={input} />
             </Field>
-          </FilterBar>
-      </Section>
-      <Section title="Danh sách báo cáo" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
+          </FilterBar></>} title="Danh sách báo cáo" meta={response?.pagination ? `${response.pagination.total} kết quả` : null} flush>
         <DataTable
           columns={columns}
           rows={response?.data}

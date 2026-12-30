@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Banknote, CircleDollarSign, FileSpreadsheet, PackageCheck, RotateCcw, Table2 } from 'lucide-react'
-import { ErrorState, Field, Loading, PageHeader, Section, StatCard } from '../../components/admin/AdminUi'
+import { ArrowUpRight, Banknote, FileSpreadsheet, PackageCheck, RotateCcw, Table2 } from 'lucide-react'
+import { ErrorState, Loading, PageHeader, Section, StatCard } from '../../components/admin/AdminUi'
 import { btn, input } from '../../components/admin/styles'
 import TimeSeriesChart from '../../components/admin/TimeSeriesChart'
 import { useApi } from '../../hooks/useApi'
@@ -70,6 +70,16 @@ const QUEUES = [
   { key: 'overdueCommissions', label: 'Khoản hoa hồng quá hạn', to: '/admin/commissions' },
 ]
 
+// Phần trăm thay đổi của doanh thu so với kỳ trước, viết thành câu ngắn.
+function revenueChange(current, previous) {
+  const now = Number(current || 0)
+  const before = Number(previous || 0)
+  if (now === before) return 'Không đổi'
+  if (!before) return 'Mới phát sinh'
+  const percent = Math.round(((now - before) / before) * 1000) / 10
+  return `${percent > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(percent).toLocaleString('vi-VN')}%`
+}
+
 export default function AdminDashboardPage() {
   const [range, setRange] = useState({ ...rangeOf(30), groupBy: '' })
   const [showTable, setShowTable] = useState(false)
@@ -86,7 +96,7 @@ export default function AdminDashboardPage() {
     <>
       <PageHeader
         title="Thống kê hoạt động và doanh thu"
-        description="Đơn hoàn tất và hủy, giá trị giao dịch, hoa hồng phải thu và đã thu, phí tin VIP theo thời gian."
+        description="Tình hình đơn hàng, hoa hồng và phí tin VIP của Chợ Đồ Cũ."
         actions={
           <button type="button" className={btn.secondary} disabled={!data} onClick={() => exportStatistics(data)}>
             <FileSpreadsheet size={16} /> Xuất Excel
@@ -94,9 +104,8 @@ export default function AdminDashboardPage() {
         }
       />
 
-      <Section title="Khoảng thời gian">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-white p-1">
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-900/[0.05] p-1">
           {PRESETS.map((preset) => {
             const next = rangeOf(preset.days)
             const active = range.from === next.from && range.to === next.to
@@ -104,49 +113,77 @@ export default function AdminDashboardPage() {
               <button
                 key={preset.label}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setRange({ ...next, groupBy: preset.groupBy || '' })}
-                className={`rounded-md px-3 py-1.5 text-sm font-medium ${active ? 'bg-emerald-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+                className={`shrink-0 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
               >
                 {preset.label}
               </button>
             )
           })}
         </div>
-        <Field label="Từ ngày" className="w-40">
-          <input type="date" value={range.from} max={range.to} onChange={(event) => setRange({ ...range, from: event.target.value })} className={input} />
-        </Field>
-        <Field label="Đến ngày" className="w-40">
-          <input type="date" value={range.to} min={range.from} onChange={(event) => setRange({ ...range, to: event.target.value })} className={input} />
-        </Field>
-        <Field label="Gộp theo" className="w-32">
-          <select value={range.groupBy} onChange={(event) => setRange({ ...range, groupBy: event.target.value })} className={input}>
-            <option value="">Tự động</option>
-            <option value="day">Ngày</option>
-            <option value="month">Tháng</option>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          <input type="date" aria-label="Từ ngày" value={range.from} max={range.to} onChange={(event) => setRange({ ...range, from: event.target.value })} className={`${input} !w-40`} />
+          <span>đến</span>
+          <input type="date" aria-label="Đến ngày" value={range.to} min={range.from} onChange={(event) => setRange({ ...range, to: event.target.value })} className={`${input} !w-40`} />
+          <select aria-label="Gộp theo" value={range.groupBy} onChange={(event) => setRange({ ...range, groupBy: event.target.value })} className={`${input} !w-40`}>
+            <option value="">Gộp tự động</option>
+            <option value="day">Gộp theo ngày</option>
+            <option value="month">Gộp theo tháng</option>
           </select>
-        </Field>
+        </div>
       </div>
-      </Section>
 
       {error ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !data ? (
         <Loading />
       ) : (
-        <div className={`space-y-6 ${loading ? 'opacity-60' : ''}`}>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard
-              label="Doanh thu website"
-              value={formatMoney(summary.revenue)}
-              hint={`Hoa hồng đã thu ${formatMoney(summary.commissionCollected)} + phí VIP (nạp credit) ${formatMoney(summary.vipFees)}`}
-              tone="green"
-              icon={CircleDollarSign}
-              compare={{ current: summary.revenue, previous: previous?.revenue, compareLabel }}
-            />
+        <div className={`space-y-6 transition-opacity ${loading ? 'opacity-60' : ''}`}>
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+            <section className="b-tag flex flex-col p-6 sm:p-7">
+              <p className="text-sm font-medium text-white/75">Doanh thu website</p>
+              <p className="b-num mt-2 text-4xl font-bold sm:text-5xl">{formatMoney(summary.revenue)}</p>
+              <p className="mt-2 text-sm text-white/75">
+                {revenueChange(summary.revenue, previous?.revenue)} so với {compareLabel}
+              </p>
+              <dl className="b-tag-cut mt-auto grid grid-cols-2 gap-4 pt-5 max-xl:mt-6">
+                <div>
+                  <dt className="text-xs text-white/70">Hoa hồng đã thu</dt>
+                  <dd className="b-num mt-1 text-lg font-semibold">{formatMoney(summary.commissionCollected)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-white/70">Phí tin VIP (nạp credit)</dt>
+                  <dd className="b-num mt-1 text-lg font-semibold">{formatMoney(summary.vipFees)}</dd>
+                </div>
+              </dl>
+            </section>
+
+            <Section title="Việc cần xử lý" className="!mb-0" bodyClassName="px-3 pb-3">
+              <ul className="grid gap-x-3 sm:grid-cols-2">
+                {QUEUES.map((queue) => {
+                  const count = data.snapshot[queue.key]
+                  return (
+                    <li key={queue.key}>
+                      <Link to={queue.to} className="group flex items-center gap-3 rounded-xl px-2 py-2.5 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-600">
+                        <span className={`b-num grid h-10 min-w-10 shrink-0 place-items-center rounded-xl px-2 text-base font-bold ${count ? (queue.key === 'overdueCommissions' ? 'bg-red-50 text-red-700' : 'bg-amber-100 text-amber-900') : 'bg-slate-100 text-slate-500'}`}>
+                          {formatNumber(count)}
+                        </span>
+                        <span className="flex-1 text-sm leading-5 text-slate-700 group-hover:text-slate-900">{queue.label}</span>
+                        <ArrowUpRight size={15} className="shrink-0 text-slate-300 transition group-hover:text-emerald-700" />
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </Section>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-3">
             <StatCard
               label="Giá trị giao dịch"
               value={formatMoney(summary.gmv)}
-              hint={`${formatNumber(summary.completedOrders)} đơn hoàn tất · ${formatNumber(summary.cancelledOrders)} đơn hủy`}
+              hint={`${formatNumber(summary.completedOrders)} đơn hoàn tất, ${formatNumber(summary.cancelledOrders)} đơn hủy`}
               tone="blue"
               icon={PackageCheck}
               compare={{ current: summary.gmv, previous: previous?.gmv, compareLabel }}
@@ -170,7 +207,7 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="grid gap-6 xl:grid-cols-2">
-            <Section title="Doanh thu website" className="!mb-0" bodyClassName="p-5">
+            <Section title="Doanh thu website" className="!mb-0" bodyClassName="px-5 pb-5">
               <p className="mb-3 text-xs text-slate-500">Hoa hồng đã xác nhận thu và phí tin VIP, theo {period.toLowerCase()}</p>
               <TimeSeriesChart
                 type="bar"
@@ -184,7 +221,7 @@ export default function AdminDashboardPage() {
                 formatAxis={formatCompactMoney}
               />
             </Section>
-            <Section title="Đơn hàng" className="!mb-0" bodyClassName="p-5">
+            <Section title="Đơn hàng" className="!mb-0" bodyClassName="px-5 pb-5">
               <p className="mb-3 text-xs text-slate-500">Số đơn hoàn tất và đơn hủy, theo {period.toLowerCase()}</p>
               <TimeSeriesChart
                 type="line"
@@ -200,7 +237,6 @@ export default function AdminDashboardPage() {
             </Section>
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
             <Section
               title={`Số liệu theo ${period.toLowerCase()}`}
               className="!mb-0"
@@ -214,69 +250,58 @@ export default function AdminDashboardPage() {
               {showTable ? (
                 <div className="max-h-96 overflow-auto">
                   <table className="min-w-full text-sm">
-                    <thead className="sticky top-0 bg-emerald-50 text-xs uppercase text-emerald-900">
+                    <thead className="sticky top-0 bg-slate-50 text-xs text-slate-500">
                       <tr>
                         {[period, 'Đơn HT', 'Đơn hủy', 'Giá trị GD', 'HH phải thu', 'HH đã thu', 'Phí VIP', 'Hoàn tiền'].map((head) => (
-                          <th key={head} className="whitespace-nowrap border-b-2 border-r border-emerald-100 px-3 py-2 text-right first:text-left last:border-r-0">{head}</th>
+                          <th key={head} className="whitespace-nowrap border-y border-slate-100 px-4 py-2.5 text-right font-semibold first:text-left">{head}</th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="tabular-nums [&_td]:border-b [&_td]:border-r [&_td]:border-slate-200 [&_td:last-child]:border-r-0 [&_tr:nth-child(even)]:bg-slate-50/70">
+                    <tbody className="tabular-nums [&_td]:whitespace-nowrap [&_td]:border-b [&_td]:border-slate-100">
                       {data.series.map((row) => (
                         <tr key={row.period}>
-                          <td className="px-3 py-1.5">{row.period}</td>
-                          <td className="px-3 py-1.5 text-right">{row.completedOrders}</td>
-                          <td className="px-3 py-1.5 text-right">{row.cancelledOrders}</td>
-                          <td className="px-3 py-1.5 text-right">{formatMoney(row.gmv)}</td>
-                          <td className="px-3 py-1.5 text-right">{formatMoney(row.commissionDue)}</td>
-                          <td className="px-3 py-1.5 text-right">{formatMoney(row.commissionCollected)}</td>
-                          <td className="px-3 py-1.5 text-right">{formatMoney(row.vipFees)}</td>
-                          <td className="px-3 py-1.5 text-right">{formatMoney(row.refundAmount)}</td>
+                          <td className="px-4 py-2.5">{row.period}</td>
+                          <td className="px-4 py-2.5 text-right">{row.completedOrders}</td>
+                          <td className="px-4 py-2.5 text-right">{row.cancelledOrders}</td>
+                          <td className="px-4 py-2.5 text-right">{formatMoney(row.gmv)}</td>
+                          <td className="px-4 py-2.5 text-right">{formatMoney(row.commissionDue)}</td>
+                          <td className="px-4 py-2.5 text-right">{formatMoney(row.commissionCollected)}</td>
+                          <td className="px-4 py-2.5 text-right">{formatMoney(row.vipFees)}</td>
+                          <td className="px-4 py-2.5 text-right">{formatMoney(row.refundAmount)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               ) : (
-                <div className="px-5 py-4">
-                  <p className="mb-3 text-sm font-medium text-slate-700">Người bán có giá trị giao dịch cao nhất</p>
+                <div className="px-5 pb-5">
+                  <p className="mb-3 text-sm text-slate-500">Người bán có giá trị giao dịch cao nhất</p>
                   {data.topSellers.length ? (
-                    <ol className="space-y-2 text-sm">
+                    <ol className="grid gap-x-10 gap-y-4 text-sm md:grid-cols-2">
                       {data.topSellers.map((seller, index) => (
-                        <li key={seller.SellerId} className="flex items-center justify-between gap-3">
-                          <span>
-                            <span className="mr-2 text-slate-400">{index + 1}.</span>
-                            {seller.FullName} <span className="text-xs text-slate-400">· {seller.orders} đơn</span>
-                          </span>
-                          <span className="font-medium tabular-nums">{formatMoney(seller.gmv)}</span>
+                        <li key={seller.SellerId}>
+                          <div className="flex items-baseline justify-between gap-3">
+                            <span className="min-w-0 truncate font-medium text-slate-900">
+                              <span className="b-num mr-2 text-slate-400">{index + 1}</span>
+                              {seller.FullName} <span className="font-normal text-slate-500">{seller.orders} đơn</span>
+                            </span>
+                            <span className="b-num shrink-0 font-semibold">{formatMoney(seller.gmv)}</span>
+                          </div>
+                          <div className="mt-2 h-1.5 rounded-full bg-slate-100" aria-hidden="true">
+                            <div className="h-full rounded-full bg-emerald-600" style={{ width: `${Math.max(2, (Number(seller.gmv) / Math.max(1, Number(data.topSellers[0].gmv))) * 100)}%` }} />
+                          </div>
                         </li>
                       ))}
                     </ol>
                   ) : (
                     <p className="text-sm text-slate-500">Chưa có đơn hoàn tất trong khoảng thời gian này.</p>
                   )}
-                  <p className="mt-4 text-xs text-slate-500">
-                    Trong kỳ: {formatNumber(summary.newUsers)} tài khoản mới · {formatNumber(summary.newListings)} tin đăng mới · {formatNumber(summary.vipCount)} lượt VIP.
+                  <p className="mt-5 border-t border-slate-100 pt-4 text-sm text-slate-600">
+                    Trong kỳ có {formatNumber(summary.newUsers)} tài khoản mới, {formatNumber(summary.newListings)} tin đăng mới và {formatNumber(summary.vipCount)} lượt đẩy VIP.
                   </p>
                 </div>
               )}
             </Section>
-
-            <Section title="Việc cần xử lý" className="!mb-0" bodyClassName="px-5 py-2">
-              <ul className="divide-y divide-slate-100">
-                {QUEUES.map((queue) => (
-                  <li key={queue.key}>
-                    <Link to={queue.to} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-emerald-700">
-                      {queue.label}
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${data.snapshot[queue.key] ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}`}>
-                        {formatNumber(data.snapshot[queue.key])}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          </div>
         </div>
       )}
     </>

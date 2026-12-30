@@ -39,6 +39,8 @@ import PickupHandoverPage from './pages/C07_XacNhanBanGiao/PickupHandoverPage'
 import ChatWidget from './components/Chat/ChatWidget'
 import ProductDetail from './pages/ProductDetail'
 import AIChatWidget from "./components/AIChatWidget";
+import MarketLayer, { AnnouncementBar } from './components/market/MarketLayer'
+import './styles/market-look.css'
 
 // Phân hệ B: quản trị và doanh thu (tải khi cần để không làm nặng trang chủ)
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
@@ -61,6 +63,15 @@ const MyReportsPage = lazy(() => import('./pages/account/MyReportsPage'))
 const RefundCreatePage = lazy(() => import('./pages/account/RefundCreatePage'))
 const MyRefundsPage = lazy(() => import('./pages/account/MyRefundsPage'))
 const SellerFeesPage = lazy(() => import('./pages/account/SellerFeesPage'))
+const AdminSupportPage = lazy(() => import('./pages/admin/AdminSupportPage'))
+const AdminAnnouncementsPage = lazy(() => import('./pages/admin/AdminAnnouncementsPage'))
+const SavedPage = lazy(() => import('./pages/market/SavedPage'))
+const OffersPage = lazy(() => import('./pages/market/OffersPage'))
+const QuestionsPage = lazy(() => import('./pages/market/QuestionsPage'))
+const FollowingPage = lazy(() => import('./pages/market/FollowingPage'))
+const SearchesPage = lazy(() => import('./pages/market/SearchesPage'))
+const HistoryPage = lazy(() => import('./pages/market/HistoryPage'))
+const HelpPage = lazy(() => import('./pages/market/HelpPage'))
 const MomoPaymentPage = lazy(() => import('./pages/account/MomoPaymentPage'))
 const CreditPackagesPage = lazy(() => import('./pages/CreditPackagesPage'))
 const SellerPaymentsPage = lazy(() => import('./pages/D04_XacNhanNhanTien/SellerPaymentsPage'))
@@ -73,6 +84,7 @@ const OrderTrackingPage = lazy(() => import('./pages/D05_TheoDoiDonHang/OrderTra
 function App() {
   return (
     <>
+      <AnnouncementBar />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/products/:listingId" element={<ProductDetail />} />
@@ -139,6 +151,8 @@ function App() {
             <Route path="audit-logs" element={<AdminAuditLogsPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />
             <Route path="profile" element={<AdminProfilePage />} />
+            <Route path="support" element={<AdminSupportPage />} />
+            <Route path="announcements" element={<AdminAnnouncementsPage />} />
           </Route>
           <Route element={<AccountShell hideNavigation />}>
             <Route path="/credit/packages" element={<CreditPackagesPage />} />
@@ -154,6 +168,15 @@ function App() {
             <Route path="/refunds" element={<MyRefundsPage />} />
             <Route path="/seller/fees" element={<SellerFeesPage />} />
             <Route path="/payment" element={<MomoPaymentPage />} />
+            <Route path="/my/saved" element={<SavedPage />} />
+            <Route path="/my/offers" element={<OffersPage />} />
+            <Route path="/my/questions" element={<QuestionsPage />} />
+            <Route path="/my/following" element={<FollowingPage />} />
+            <Route path="/my/searches" element={<SearchesPage />} />
+            <Route path="/my/history" element={<HistoryPage />} />
+          </Route>
+          <Route element={<AccountShell allowGuest />}>
+            <Route path="/help" element={<HelpPage />} />
           </Route>
         </Route>
 
@@ -170,6 +193,7 @@ function App() {
         theme="light"
       />
 
+      <MarketLayer />
       <ChatWidget />
       <AIChatWidget />
     </>

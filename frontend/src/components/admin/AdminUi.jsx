@@ -1,33 +1,36 @@
 import { useEffect, useId, useState } from 'react'
 import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Inbox, Loader2, Search, X } from 'lucide-react'
 import { btn, card, input, label as labelClass, tones } from './styles'
+import './admin.css'
 
 export function PageHeader({ code, title, description, actions }) {
   return (
-    <div className={`${card} mb-5 flex flex-col gap-3 p-5 sm:flex-row sm:items-end sm:justify-between`}>
+    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
-        {code && <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">{code}</p>}
-        <h1 className="mt-0.5 text-2xl font-bold text-slate-900">{title}</h1>
-        {description && <p className="mt-1 max-w-3xl text-sm text-slate-500">{description}</p>}
+        {code && <p className="mb-1 text-xs font-semibold text-emerald-700">{code}</p>}
+        <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.75rem] sm:leading-9">{title}</h1>
+        {description && <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-600">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
   )
 }
 
-// Một phần của trang trong khung riêng, có thanh tiêu đề. flush: nội dung sát viền (bảng).
-export function Section({ title, meta, actions, children, flush = false, bodyClassName = 'p-4', className = '' }) {
+// Một phần của trang trong khung riêng. flush: nội dung sát viền (bảng).
+// toolbar: thanh tab trạng thái và bộ lọc nằm ngay trên danh sách.
+export function Section({ title, meta, actions, toolbar, children, flush = false, bodyClassName = 'px-5 pb-5 pt-1', className = '' }) {
   return (
-    <section className={`${card} mb-5 overflow-hidden ${className}`}>
+    <section className={`${card} mb-6 overflow-hidden ${className}`}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
-          <h2 className="text-sm font-semibold text-slate-800">
+        <header className="flex flex-wrap items-center justify-between gap-2 px-5 pb-3 pt-4">
+          <h2 className="text-base font-semibold tracking-tight text-slate-900">
             {title}
-            {meta && <span className="ml-2 font-normal text-slate-500">{meta}</span>}
+            {meta && <span className="ml-2 text-sm font-normal tracking-normal text-slate-500">{meta}</span>}
           </h2>
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </header>
       )}
+      {toolbar && <div className="border-b border-slate-100 px-5 pt-1">{toolbar}</div>}
       <div className={flush ? '' : bodyClassName}>{children}</div>
     </section>
   )
@@ -39,7 +42,7 @@ export function Card({ className = '', children }) {
 
 export function Badge({ tone = 'slate', children }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${tones[tone] || tones.slate}`}>
+    <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold leading-none ${tones[tone] || tones.slate}`}>
       {children}
     </span>
   )
@@ -48,7 +51,12 @@ export function Badge({ tone = 'slate', children }) {
 // Hiển thị trạng thái theo bảng nhãn { VALUE: { label, tone } }.
 export function StatusBadge({ map, value }) {
   const item = map[value]
-  return <Badge tone={item?.tone}>{item?.label || value || '—'}</Badge>
+  return (
+    <Badge tone={item?.tone}>
+      <span className="mr-1.5 size-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
+      {item?.label || value || '—'}
+    </Badge>
+  )
 }
 
 // Thanh chọn trạng thái kèm số lượng (counts từ API).
@@ -56,7 +64,7 @@ export function StatusTabs({ map, value, onChange, counts = {}, allLabel = 'Tấ
   const items = [['', { label: allLabel }], ...Object.entries(map)]
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0)
   return (
-    <div className="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200" role="tablist">
+    <div className="mb-4 flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-100/80 p-1" role="tablist">
       {items.map(([key, item]) => {
         const active = value === key
         const count = key ? counts[key] : total
@@ -67,13 +75,13 @@ export function StatusTabs({ map, value, onChange, counts = {}, allLabel = 'Tấ
             role="tab"
             aria-selected={active}
             onClick={() => onChange(key)}
-            className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition ${
-              active ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-slate-500 hover:text-slate-800'
+            className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-600 ${
+              active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {item.label}
             {count !== undefined && (
-              <span className={`rounded-full px-1.5 text-xs ${active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
+              <span className={`text-xs tabular-nums ${active ? 'font-semibold text-emerald-700' : 'text-slate-500'}`}>
                 {count}
               </span>
             )}
@@ -109,7 +117,7 @@ export function Field({ label, hint, error, children, className = '' }) {
 }
 
 // Ô tìm kiếm: nhập từ khóa rồi bấm Tìm (hoặc Enter). Xóa trắng ô thì tự bỏ lọc.
-export function SearchInput({ value, onChange, placeholder = 'Tìm kiếm...', className = 'w-full sm:w-72' }) {
+export function SearchInput({ value, onChange, placeholder = 'Tìm kiếm...', className = 'w-full sm:w-80' }) {
   const [draft, setDraft] = useState(value)
   const [synced, setSynced] = useState(value)
   // Giá trị bên ngoài đổi (ví dụ bấm "Xóa lọc") thì cập nhật ô nhập theo.
@@ -134,10 +142,10 @@ export function SearchInput({ value, onChange, placeholder = 'Tìm kiếm...', c
           if (!event.target.value && value) onChange('')
         }}
         placeholder={placeholder}
-        className={`${input} rounded-r-none`}
+        className={`${input} rounded-r-none border-r-0`}
         aria-label={placeholder}
       />
-      <button type="submit" className={`${btn.primary} rounded-l-none`}>
+      <button type="submit" className={`${btn.secondary} rounded-l-none shadow-none`}>
         <Search size={16} /> Tìm
       </button>
     </form>
@@ -146,7 +154,7 @@ export function SearchInput({ value, onChange, placeholder = 'Tìm kiếm...', c
 
 export function Loading({ text = 'Đang tải...' }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
+    <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500" role="status">
       <Loader2 size={18} className="animate-spin text-emerald-600" /> {text}
     </div>
   )
@@ -154,8 +162,8 @@ export function Loading({ text = 'Đang tải...' }) {
 
 export function ErrorState({ message, onRetry }) {
   return (
-    <div className="flex flex-col items-center gap-3 py-14 text-center">
-      <AlertCircle className="text-red-500" />
+    <div className="flex flex-col items-center gap-3 px-4 py-14 text-center" role="alert">
+      <span className="grid size-12 place-items-center rounded-2xl bg-red-50 text-red-600"><AlertCircle size={22} /></span>
       <p className="text-sm text-slate-600">{message}</p>
       {onRetry && (
         <button type="button" className={btn.secondary} onClick={onRetry}>
@@ -168,8 +176,8 @@ export function ErrorState({ message, onRetry }) {
 
 export function EmptyState({ text = 'Không có dữ liệu phù hợp' }) {
   return (
-    <div className="flex flex-col items-center gap-2 py-14 text-sm text-slate-500">
-      <Inbox className="text-slate-300" size={32} /> {text}
+    <div className="flex flex-col items-center gap-3 px-4 py-14 text-center text-sm text-slate-500">
+      <span className="grid size-12 place-items-center rounded-2xl bg-slate-100 text-slate-400"><Inbox size={22} /></span> {text}
     </div>
   )
 }
@@ -190,7 +198,14 @@ const sortValueOf = (column, row) => {
 // sắp xếp trên các dòng đang hiển thị (trang hiện tại).
 export function DataTable({ columns, rows, rowKey, onRowClick, loading, error, onRetry, empty }) {
   const [sort, setSort] = useState(null) // { key, dir: 'asc' | 'desc' }
-  if (loading && !rows?.length) return <Loading />
+  if (loading && !rows?.length)
+    return (
+      <div className="space-y-3 px-5 py-5" role="status" aria-label="Đang tải">
+        {[92, 78, 86, 70, 82].map((width) => (
+          <div key={width} className="b-skeleton h-9" style={{ width: `${width}%` }} />
+        ))}
+      </div>
+    )
   if (error) return <ErrorState message={error} onRetry={onRetry} />
   if (!rows?.length) return <EmptyState text={empty} />
 
@@ -209,27 +224,27 @@ export function DataTable({ columns, rows, rowKey, onRowClick, loading, error, o
   const nextSort = (key) =>
     setSort((current) => (current?.key !== key ? { key, dir: 'asc' } : current.dir === 'asc' ? { key, dir: 'desc' } : null))
   return (
-    <div className={`overflow-x-auto ${loading ? 'opacity-60' : ''}`}>
-      <table className="min-w-full border-collapse text-sm">
-        <thead className="bg-emerald-50/70">
+    <div className={`overflow-x-auto transition-opacity ${loading ? 'opacity-60' : ''}`}>
+      <table role="table" className="b-table min-w-full border-collapse text-sm">
+        <thead className="bg-slate-50/80">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
                 scope="col"
                 aria-sort={sort?.key === column.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                className={`whitespace-nowrap border-b-2 border-r border-emerald-100 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-emerald-900 last:border-r-0 ${column.className || ''}`}
+                className={`whitespace-nowrap border-y border-slate-100 px-3 py-2.5 text-left text-xs font-semibold text-slate-500 first:pl-5 last:pr-5 ${column.className || ''}`}
               >
                 {column.sortable || column.sortValue ? (
                   <button
                     type="button"
                     onClick={() => nextSort(column.key)}
-                    className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-emerald-700"
+                    className="inline-flex items-center gap-1 rounded hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                     title="Bấm để sắp xếp"
                   >
                     {column.title}
                     {sort?.key !== column.key ? (
-                      <ArrowUpDown size={13} className="text-emerald-400" />
+                      <ArrowUpDown size={12} className="text-slate-300" />
                     ) : sort.dir === 'asc' ? (
                       <ArrowUp size={13} />
                     ) : (
@@ -243,15 +258,21 @@ export function DataTable({ columns, rows, rowKey, onRowClick, loading, error, o
             ))}
           </tr>
         </thead>
-        <tbody className="bg-white">
+        <tbody>
           {shownRows.map((row) => (
             <tr
               key={rowKey(row)}
+              role="row"
               onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={`even:bg-slate-50/70 ${onRowClick ? 'cursor-pointer transition hover:bg-emerald-50/60' : ''}`}
+              className={`group ${onRowClick ? 'cursor-pointer transition-colors hover:bg-emerald-50/50' : ''}`}
             >
               {columns.map((column) => (
-                <td key={column.key} className={`border-b border-r border-slate-200 px-4 py-3 align-top text-slate-700 last:border-r-0 ${column.className || ''}`}>
+                <td
+                  key={column.key}
+                  role="cell"
+                  data-label={typeof column.title === 'string' ? column.title : ''}
+                  className={`border-b border-slate-100 px-3 py-3.5 align-middle text-slate-700 group-last:border-b-0 first:pl-5 last:pr-5 ${column.className || ''}`}
+                >
                   {column.render ? column.render(row) : row[column.key]}
                 </td>
               ))}
@@ -265,19 +286,19 @@ export function DataTable({ columns, rows, rowKey, onRowClick, loading, error, o
 
 export function Pagination({ pagination, onPage }) {
   if (!pagination || pagination.totalPages <= 1) {
-    return pagination ? <p className="px-4 py-3 text-xs text-slate-500">{pagination.total} dòng</p> : null
+    return pagination ? <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">{pagination.total} dòng</p> : null
   }
   const { page, totalPages, total } = pagination
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-600">
+    <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 text-sm text-slate-600">
       <span className="text-xs text-slate-500">
         Trang {page}/{totalPages} · {total} dòng
       </span>
       <div className="flex gap-1">
-        <button type="button" className={btn.secondary} disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Trang trước">
+        <button type="button" className={`${btn.secondary} !px-2.5`} disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Trang trước">
           <ChevronLeft size={16} />
         </button>
-        <button type="button" className={btn.secondary} disabled={page >= totalPages} onClick={() => onPage(page + 1)} aria-label="Trang sau">
+        <button type="button" className={`${btn.secondary} !px-2.5`} disabled={page >= totalPages} onClick={() => onPage(page + 1)} aria-label="Trang sau">
           <ChevronRight size={16} />
         </button>
       </div>
@@ -296,25 +317,25 @@ export function Modal({ open, title, onClose, children, footer, size = 'max-w-lg
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-900/40 p-0 sm:items-center sm:p-4" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-[1100] flex items-end justify-center bg-slate-950/45 p-0 backdrop-blur-[3px] b-fade sm:items-center sm:p-4" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`flex max-h-[92vh] w-full ${size} flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl`}
+        className={`flex max-h-[92vh] w-full ${size} flex-col rounded-t-3xl bg-white shadow-[0_24px_64px_-16px_rgb(15_23_42/0.35)] b-rise sm:rounded-3xl`}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
-          <h2 id={titleId} className="text-base font-semibold text-slate-900">
+        <div className="flex items-start justify-between gap-4 px-6 pb-3 pt-5">
+          <h2 id={titleId} className="text-lg font-semibold tracking-tight text-slate-900">
             {title}
           </h2>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Đóng">
+          <button type="button" onClick={onClose} className="-mr-1.5 rounded-full p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600" aria-label="Đóng">
             <X size={18} />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className="overflow-y-auto px-6 pb-6 pt-1">{children}</div>
         {footer && (!Array.isArray(footer) || footer.length > 0) && (
-          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-5 py-3">{footer}</div>
+          <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-6 py-4">{footer}</div>
         )}
       </div>
     </div>
@@ -392,7 +413,7 @@ function ConfirmDialogBody({
                     type="button"
                     title={preset.text}
                     onClick={() => togglePreset(preset.text)}
-                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${active ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-300 text-slate-600 hover:border-slate-400 hover:bg-slate-50'}`}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-medium transition ${active ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600 hover:border-slate-400 hover:bg-slate-50'}`}
                   >
                     {preset.label}
                   </button>
@@ -410,9 +431,9 @@ function ConfirmDialogBody({
 // Cặp nhãn - giá trị trong trang chi tiết.
 export function InfoRow({ label, children }) {
   return (
-    <div className="grid grid-cols-3 text-sm">
-      <dt className="border-r border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-600">{label}</dt>
-      <dd className="col-span-2 break-words px-3 py-2 text-slate-900">{children ?? '—'}</dd>
+    <div className="grid grid-cols-3 gap-3 px-4 py-2.5 text-sm">
+      <dt className="text-slate-500">{label}</dt>
+      <dd className="col-span-2 break-words font-medium text-slate-900">{children ?? '—'}</dd>
     </div>
   )
 }
@@ -454,13 +475,13 @@ export function StatCard({ label, value, hint, tone = 'slate', icon: Icon, compa
     slate: 'bg-slate-100 text-slate-600',
   }[tone]
   return (
-    <Card className="p-4">
+    <Card className="p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-1 truncate text-2xl font-bold tabular-nums text-slate-900">{value}</p>
-          {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+          <p className="text-sm font-medium text-slate-600">{label}</p>
+          <p className="b-num mt-2 truncate text-2xl font-bold text-slate-900">{value}</p>
           {compare && <ChangeLine goodWhenUp {...compare} />}
+          {hint && <p className="mt-2 text-xs leading-5 text-slate-500">{hint}</p>}
         </div>
         {Icon && (
           <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${iconTone}`}>

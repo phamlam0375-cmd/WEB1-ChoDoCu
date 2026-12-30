@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { Card, Field, PageHeader } from '../../components/admin/AdminUi'
 import { btn, input } from '../../components/admin/styles'
+import NextSteps from '../../components/NextSteps'
 import ImageUpload from '../../components/ImageUpload'
 import { useApi, useMutation } from '../../hooks/useApi'
 import { errorMessage } from '../../lib/api'
@@ -67,7 +68,8 @@ export default function RefundCreatePage() {
         title={`Yêu cầu hoàn tiền cho đơn #${orderId}`}
         description="Quản trị viên xem xét yêu cầu; nếu được chấp nhận, người bán chuyển trả trực tiếp vào tài khoản của bạn. Phí giao hàng đã trả cho tài xế không nằm trong khoản hoàn."
       />
-      <Card className="max-w-2xl p-6">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <Card className="p-6">
         <form onSubmit={submit} className="space-y-4" noValidate>
           <Field label="Lý do hoàn tiền *" error={errors.reason}>
             <select value={form.reason} onChange={(event) => set({ reason: event.target.value })} className={input}>
@@ -83,7 +85,7 @@ export default function RefundCreatePage() {
           </Field>
           <ImageUpload value={form.evidenceUrl} onChange={(evidenceUrl) => set({ evidenceUrl })} />
 
-          <fieldset className="space-y-3 rounded-xl border border-slate-200 p-4">
+          <fieldset className="space-y-3 rounded-2xl border border-slate-200 p-4">
             <legend className="px-1 text-sm font-semibold text-slate-900">Tài khoản nhận tiền hoàn</legend>
             <Field label="Ngân hàng *" error={errors.refundBankCode}>
               <select value={form.refundBankCode} onChange={(event) => set({ refundBankCode: event.target.value })} className={input}>
@@ -106,6 +108,15 @@ export default function RefundCreatePage() {
           </div>
         </form>
       </Card>
+        <NextSteps
+          title="Quy trình hoàn tiền"
+          steps={[
+            ['Xem xét', 'Quản trị viên đối chiếu lý do, ảnh bằng chứng và đơn hàng.'],
+            ['Chuyển trả', 'Khi được chấp nhận, người bán chuyển tiền vào tài khoản bạn đã nhập.'],
+            ['Xác nhận', 'Bạn xác nhận đã nhận tiền để yêu cầu được đóng lại.'],
+          ]}
+        />
+      </div>
     </>
   )
 }

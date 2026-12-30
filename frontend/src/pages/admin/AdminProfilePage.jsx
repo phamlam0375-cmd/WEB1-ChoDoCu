@@ -73,7 +73,7 @@ export default function AdminProfilePage() {
           {activity?.byAction?.length > 0 && (
             <div className="mt-4">
               <p className="mb-2 text-sm font-semibold text-slate-700">Thao tác làm nhiều nhất</p>
-              <ul className="divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 text-sm">
+              <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 text-sm">
                 {activity.byAction.map((item) => (
                   <li key={item.action} className="flex items-center justify-between px-3 py-2">
                     <span>{item.label}</span>

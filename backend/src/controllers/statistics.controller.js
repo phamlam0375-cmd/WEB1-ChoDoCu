@@ -65,7 +65,8 @@ const pendingCounts = async () => {
      (SELECT COUNT(*) FROM Listings WHERE Status = 'PENDING') AS pendingListings,
      (SELECT COUNT(*) FROM Reports WHERE Status IN ('PENDING','PROCESSING')) AS openReports,
      (SELECT COUNT(*) FROM RefundRequests WHERE Status = 'PENDING') AS pendingRefunds,
-     (SELECT COUNT(*) FROM Commissions WHERE Status = 'REPORTED') AS reportedFeePayments`,
+     (SELECT COUNT(*) FROM Commissions WHERE Status = 'REPORTED') AS reportedFeePayments,
+     (SELECT COUNT(*) FROM SupportTickets WHERE Status = 'OPEN') AS openSupportTickets`,
   { now: new Date() }
   );
   return Object.fromEntries(Object.entries(snapshot).map(([key, value]) => [key, Number(value)]));

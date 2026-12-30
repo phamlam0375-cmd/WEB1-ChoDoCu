@@ -13,6 +13,7 @@ const {
   startReservationExpirationJob,
   stopReservationExpirationJob
 } = require('./jobs/reservationExpiration.job');
+const { startMarketAlertsJob, stopMarketAlertsJob } = require('./jobs/marketAlerts.job');
 
 const port = Number(process.env.PORT || 3000);
 
@@ -65,6 +66,8 @@ async function start() {
   console.log(`Chợ Đồ Cũ API đang chạy tại http://localhost:${port}`);
 
   startReservationExpirationJob();
+  // B: báo giảm giá, tin mới và xử lý trả giá hết hạn
+  startMarketAlertsJob();
 
   // Tự động đồng bộ MySQL sang Elasticsearch
   startElasticsearchSyncJob();
@@ -72,6 +75,7 @@ async function start() {
 
   const shutdown = () => {
     stopReservationExpirationJob();
+    stopMarketAlertsJob();
 
     // Đóng kết nối Socket.IO trước
     io.close(async () => {

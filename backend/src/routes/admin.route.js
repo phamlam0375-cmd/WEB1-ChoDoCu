@@ -13,6 +13,8 @@ const commissions = require("../controllers/commissions.controller");
 const statistics = require("../controllers/statistics.controller");
 const auditLogs = require("../controllers/auditLogs.controller");
 const settings = require("../controllers/settings.controller");
+const announcements = require("../controllers/announcements.controller");
+const support = require("../controllers/support.controller");
 const credit = require("../controllers/credit.controller");
 
 // Phân hệ B: mọi API /api/v1/admin/* yêu cầu đăng nhập và vai trò ADMIN.
@@ -83,6 +85,16 @@ router.get("/my-activity", auditLogs.getMyActivity);
 // B12 Cấu hình quy tắc hệ thống
 router.get("/settings", settings.getSettings);
 router.put("/settings", settings.saveSettings);
+
+// Thông báo chung và yêu cầu hỗ trợ
+router.get("/announcements", announcements.listAll);
+router.post("/announcements", announcements.create);
+router.patch("/announcements/:id", announcements.update);
+router.delete("/announcements/:id", announcements.remove);
+router.get("/support-tickets", support.listTickets);
+router.get("/support-tickets/:id", support.getTicket);
+router.post("/support-tickets/:id/messages", support.replyTicket);
+router.post("/support-tickets/:id/close", support.closeTicket);
 
 //C05
 router.get("/credit-deposits", credit.listPendingDeposits);

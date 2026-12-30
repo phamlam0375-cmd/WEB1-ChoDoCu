@@ -64,4 +64,7 @@ router.get("/orders/:orderId/reviews", requireAuth, reviews.listOrderReviews);
 router.post("/orders/:orderId/reviews", requireAuth, reviews.createReview);
 router.patch("/reviews/:reviewId/reply", requireAuth, reviews.replyReview);
 
+// Tiện ích mua bán: lưu tin, trả giá, theo dõi, tìm kiếm đã lưu, hỏi đáp, đã xem, hỗ trợ
+router.use(require("./market.route"));
+
 module.exports = router;

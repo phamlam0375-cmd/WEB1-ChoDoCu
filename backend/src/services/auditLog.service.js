@@ -35,6 +35,12 @@ const AUDIT_ACTIONS = {
   FEE_REJECT: "Từ chối báo nộp phí",
   FEE_WAIVE: "Miễn phí hoa hồng",
   SETTING_UPDATE: "Đổi cấu hình",
+  QUESTION_HIDE: "Ẩn câu hỏi ở tin đăng",
+  ANNOUNCEMENT_CREATE: "Đăng thông báo chung",
+  ANNOUNCEMENT_UPDATE: "Sửa thông báo chung",
+  ANNOUNCEMENT_DELETE: "Xóa thông báo chung",
+  SUPPORT_REPLY: "Trả lời yêu cầu hỗ trợ",
+  SUPPORT_CLOSE: "Đóng yêu cầu hỗ trợ",
 };
 
 const TARGET_TYPES = {
@@ -47,6 +53,8 @@ const TARGET_TYPES = {
   REFUND_REQUEST: "Yêu cầu hoàn tiền",
   COMMISSION: "Hoa hồng / phí",
   SETTING: "Cấu hình",
+  ANNOUNCEMENT: "Thông báo chung",
+  SUPPORT_TICKET: "Yêu cầu hỗ trợ",
 };
 
 const serialize = (value) => {

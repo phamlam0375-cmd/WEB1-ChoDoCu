@@ -31,6 +31,7 @@ const Conversations = require("./Conversations.model");
 const ConversationParticipants = require("./ConversationParticipants.model");
 const Messages = require("./Messages.model");
 const Reviews = require("./Reviews.model");
+const marketModels = require("./Market.models");
 const CreditPackages = require("./CreditPackaged.model")(sequelize, DataTypes);
 const UserCredits = require("./UserCredit.model")(sequelize, DataTypes);
 const PromotionOrders = require("./PromotionOrder.model")(sequelize, DataTypes);
@@ -144,4 +145,5 @@ module.exports = {
   UserCredits,
   PromotionOrders,
   CreditTransactions,
+  ...marketModels,
 };
